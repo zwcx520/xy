@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>关于星渊 - 星座运势</title>
+
+  <!-- Tailwind CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            cosmic: { 900:'#05060f', 800:'#0a0e24', 700:'#121a3a', accent:'#7c5cfc', glow:'#a78bfa' },
+          },
+          fontFamily: { serif: ['"Noto Serif SC"', 'serif'] },
+        }
+      }
+    }
+  </script>
+
+  <!-- Google Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"/>
+
+  <!-- AOS 滚动动画 -->
+  <link href="https://cdn.jsdelivr.net/npm/aos@2.3.4/dist/aos.css" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/aos@2.3.4/dist/aos.js"></script>
+
+  <style>
+    body { background:#05060f; color:#e2e8f0; overflow-x:hidden; }
+    #starfield { position:fixed; inset:0; z-index:0; pointer-events:none; }
+
+    .neon-text {
+      background: linear-gradient(90deg,#a78bfa,#7c5cfc,#c084fc);
+      -webkit-background-clip:text;
+      -webkit-text-fill-color:transparent;
+    }
+
+    .glass-card {
+      background: linear-gradient(135deg, rgba(124,92,252,.08), rgba(167,139,250,.03));
+      border:1px solid rgba(124,92,252,.15);
+      backdrop-filter: blur(12px);
+    }
+
+    .feature-item {
+      background: linear-gradient(135deg, rgba(124,92,252,.06), rgba(167,139,250,.02));
+      border: 1px solid rgba(124,92,252,.1);
+      border-radius: 16px;
+      padding: 1.5rem;
+      transition: all 0.3s ease;
+    }
+
+    .feature-item:hover {
+      border-color: rgba(124,92,252,.3);
+      transform: translateY(-4px);
+    }
+
+    .timeline-line {
+      position: absolute;
+      left: 50%;
+      top: 0;
+      bottom: 0;
+      width: 2px;
+      background: linear-gradient(180deg, rgba(124,92,252,.3), rgba(167,139,250,.1));
+      transform: translateX(-50%);
+    }
+
+    .timeline-dot {
+      width: 12px;
+      height: 12px;
+      background: #7c5cfc;
+      border-radius: 50%;
+      box-shadow: 0 0 12px rgba(124,92,252,.5);
+    }
+  </style>
+</head>
+
+<body class="font-serif relative">
+
+  <!-- 星空粒子层 -->
+  <canvas id="starfield"></canvas>
+
+  <!-- 导航 -->
+  <nav class="relative z-10 flex items-center justify-between px-6 py-5 max-w-7xl mx-auto">
+    <a href="index.html" class="text-xl font-bold tracking-widest neon-text hover:opacity-80 transition">✦ 星 渊</a>
+    <ul class="hidden md:flex gap-7 text-sm text-gray-400">
+      <li><a href="index.html" class="hover:text-white transition">首页</a></li>
+      <li><a href="daily.html" class="hover:text-white transition">每日运势</a></li>
+      <li><a href="compatibility.html" class="hover:text-white transition">星座配对</a></li>
+      <li><a href="about.html" class="hover:text-white transition text-purple-300">关于</a></li>
+    </ul>
+  </nav>
+
+  <!-- 主内容区 -->
+  <main class="relative z-10 max-w-4xl mx-auto px-4 pb-20">
+
+    <!-- 页面标题 -->
+    <header class="text-center mb-12" data-aos="fade-up">
+      <h1 class="text-3xl md:text-4xl font-bold neon-text mb-4">关于星渊</h1>
+      <p class="text-gray-400">探索星辰的奥秘，解读命运的指引</p>
+    </header>
+
+    <!-- 品牌故事 -->
+    <section class="glass-card rounded-2xl p-8 mb-8" data-aos="fade-up">
+      <h2 class="text-xl font-bold mb-4 flex items-center gap-3">
+        <i class="fa-solid fa-star text-purple-400"></i>
+        <span class="neon-text">星渊的起源</span>
+      </h2>
+      <p class="text-gray-300 leading-relaxed mb-4">
+        星渊诞生于对浩瀚宇宙的好奇与对古老占星智慧的热爱。我们相信，每一颗星星都有属于自己的故事，每一个星座都承载着独特的能量与特质。
+      </p>
+      <p class="text-gray-300 leading-relaxed mb-4">
+        在星渊，我们将传统占星学与现代设计理念相结合，为你打造沉浸式的星座运势体验。无论是每日运势、星座配对，还是性格解读，我们都希望以最优雅的方式，为你呈现星辰的指引。
+      </p>
+      <p class="text-gray-300 leading-relaxed">
+        愿星渊成为你仰望星空时的一盏明灯，在迷茫时给予方向，在困惑时给予启示。
+      </p>
+    </section>
+
+    <!-- 核心功能 -->
+    <section class="mb-12" data-aos="fade-up">
+      <h2 class="text-xl font-bold mb-6 text-center">
+        <span class="neon-text">核心功能</span>
+      </h2>
+      <div class="grid md:grid-cols-3 gap-4">
+        <div class="feature-item text-center">
+          <i class="fa-solid fa-star text-3xl text-purple-400 mb-3"></i>
+          <h3 class="font-semibold text-lg mb-2">每日运势</h3>
+          <p class="text-gray-400 text-sm leading-relaxed">
+            基于日期算法的每日运势生成，涵盖爱情、事业、财运、健康四大维度，为你的每一天提供星辰指引。
+          </p>
+        </div>
+        <div class="feature-item text-center">
+          <i class="fa-solid fa-heart text-3xl text-pink-400 mb-3"></i>
+          <h3 class="font-semibold text-lg mb-2">星座配对</h3>
+          <p class="text-gray-400 text-sm leading-relaxed">
+            探索不同星座之间的缘分契合度，从沟通、默契、激情三个维度分析配对结果，为你的感情提供参考。
+          </p>
+        </div>
+        <div class="feature-item text-center">
+          <i class="fa-solid fa-user text-3xl text-blue-400 mb-3"></i>
+          <h3 class="font-semibold text-lg mb-2">性格档案</h3>
+          <p class="text-gray-400 text-sm leading-relaxed">
+            深入了解十二星座的性格特质、幸运元素、最佳配对，全面解析每个星座的独特魅力。
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 十二元素 -->
+    <section class="glass-card rounded-2xl p-8 mb-8" data-aos="fade-up">
+      <h2 class="text-xl font-bold mb-6 flex items-center gap-3">
+        <i class="fa-solid fa-fire text-orange-400"></i>
+        <span class="neon-text">四象星座</span>
+      </h2>
+      <div class="grid md:grid-cols-2 gap-6">
+        <div>
+          <div class="flex items-center gap-3 mb-3">
+            <i class="fa-solid fa-fire text-red-400"></i>
+            <h3 class="font-semibold">火象星座</h3>
+          </div>
+          <p class="text-gray-400 text-sm leading-relaxed mb-2">白羊座 · 狮子座 · 射手座</p>
+          <p class="text-gray-300 text-sm">充满热情与活力，行动力极强，是天生的领导者和冒险家。</p>
+        </div>
+        <div>
+          <div class="flex items-center gap-3 mb-3">
+            <i class="fa-solid fa-earth-americas text-emerald-400"></i>
+            <h3 class="font-semibold">土象星座</h3>
+          </div>
+          <p class="text-gray-400 text-sm leading-relaxed mb-2">金牛座 · 处女座 · 摩羯座</p>
+          <p class="text-gray-300 text-sm">务实稳重，脚踏实地，追求物质安全和生活品质。</p>
+        </div>
+        <div>
+          <div class="flex items-center gap-3 mb-3">
+            <i class="fa-solid fa-wind text-sky-400"></i>
+            <h3 class="font-semibold">风象星座</h3>
+          </div>
+          <p class="text-gray-400 text-sm leading-relaxed mb-2">双子座 · 天秤座 · 水瓶座</p>
+          <p class="text-gray-300 text-sm">思维敏捷，善于沟通，热爱自由与社交，充满智慧与创意。</p>
+        </div>
+        <div>
+          <div class="flex items-center gap-3 mb-3">
+            <i class="fa-solid fa-droplet text-blue-400"></i>
+            <h3 class="font-semibold">水象星座</h3>
+          </div>
+          <p class="text-gray-400 text-sm leading-relaxed mb-2">巨蟹座 · 天蝎座 · 双鱼座</p>
+          <p class="text-gray-300 text-sm">情感丰富，直觉敏锐，充满同理心，是天生的感受者和治愈者。</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 声明 -->
+    <section class="glass-card rounded-2xl p-8 mb-8" data-aos="fade-up">
+      <h2 class="text-xl font-bold mb-4 flex items-center gap-3">
+        <i class="fa-solid fa-circle-info text-purple-400"></i>
+        <span class="neon-text">温馨提示</span>
+      </h2>
+      <div class="space-y-3 text-gray-300 text-sm leading-relaxed">
+        <p>
+          <i class="fa-solid fa-check text-green-400 mr-2"></i>
+          星渊的星座运势内容仅供娱乐参考，旨在为用户带来轻松愉快的阅读体验。
+        </p>
+        <p>
+          <i class="fa-solid fa-check text-green-400 mr-2"></i>
+          星座运势并非科学预测，不应作为人生重大决策的唯一依据。
+        </p>
+        <p>
+          <i class="fa-solid fa-check text-green-400 mr-2"></i>
+          每个人的命运都掌握在自己手中，星座运势只是夜空中闪烁的点点星光。
+        </p>
+        <p>
+          <i class="fa-solid fa-check text-green-400 mr-2"></i>
+          如果你对占星学有浓厚兴趣，建议阅读专业占星书籍或咨询专业占星师。
+        </p>
+      </div>
+    </section>
+
+    <!-- 快速导航 -->
+    <section class="text-center" data-aos="fade-up">
+      <h2 class="text-xl font-bold mb-6">
+        <span class="neon-text">开始探索</span>
+      </h2>
+      <div class="flex flex-wrap justify-center gap-4">
+        <a href="index.html" class="px-6 py-3 rounded-full bg-gradient-to-r from-purple-600 to-indigo-600 text-white font-semibold shadow-lg shadow-purple-900/40 hover:shadow-purple-700/60 transition">
+          <i class="fa-solid fa-star mr-2"></i>浏览星座
+        </a>
+        <a href="daily.html" class="px-6 py-3 rounded-full border border-purple-400/30 text-purple-200 hover:bg-purple-900/30 transition">
+          <i class="fa-solid fa-calendar-day mr-2"></i>今日运势
+        </a>
+        <a href="compatibility.html" class="px-6 py-3 rounded-full border border-purple-400/30 text-purple-200 hover:bg-purple-900/30 transition">
+          <i class="fa-solid fa-heart mr-2"></i>星座配对
+        </a>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="relative z-10 text-center py-8 text-gray-600 text-xs border-t border-purple-900/10">
+    ✦ 星渊 Constellation &nbsp;·&nbsp; 仅供娱乐参考 &nbsp;·&nbsp; 本站点由<a href="https://bjth.netlify.app" target="_blank" class="text-purple-400 hover:text-purple-300">不见桃花不见秋技术网</a>提供技术
+  </footer>
+
+  <!-- 星空粒子 JS -->
+  <script>
+    const cvs = document.getElementById('starfield');
+    const ctx = cvs.getContext('2d');
+    let stars = [];
+    function resize(){ cvs.width = innerWidth; cvs.height = innerHeight; }
+    resize(); window.addEventListener('resize', resize);
+
+    for(let i=0;i<200;i++){
+      stars.push({
+        x:Math.random()*innerWidth, y:Math.random()*innerHeight,
+        r:Math.random()*1.4+.3,
+        alpha:Math.random(), d:.002+Math.random()*.008,
+        drift: (Math.random()-.5)*.15
+      });
+    }
+    function draw(){
+      ctx.clearRect(0,0,cvs.width,cvs.height);
+      stars.forEach(s=>{
+        s.alpha += s.d; if(s.alpha>1||s.alpha<0) s.d=-s.d;
+        s.x += s.drift;
+        if(s.x<-5)s.x=cvs.width+5; if(s.x>cvs.width+5)s.x=-5;
+        ctx.beginPath();
+        ctx.arc(s.x,s.y,s.r,0,Math.PI*2);
+        ctx.fillStyle=`rgba(200,180,255,${s.alpha.toFixed(2)})`;
+        ctx.fill();
+      });
+      requestAnimationFrame(draw);
+    }
+    draw();
+
+    document.addEventListener('DOMContentLoaded', ()=> AOS.init({duration:700, once:true}));
+  </script>
+</body>
+</html>

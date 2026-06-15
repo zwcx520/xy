@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>星渊 · 星座运势</title>
+
+  <!-- Tailwind CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            cosmic: { 900:'#05060f', 800:'#0a0e24', 700:'#121a3a', accent:'#7c5cfc', glow:'#a78bfa' },
+          },
+          fontFamily: { serif: ['"Noto Serif SC"', 'serif'] },
+        }
+      }
+    }
+  </script>
+
+  <!-- Google Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"/>
+
+  <!-- AOS 滚动动画 -->
+  <link href="https://cdn.jsdelivr.net/npm/aos@2.3.4/dist/aos.css" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/aos@2.3.4/dist/aos.js"></script>
+
+  <style>
+    body { background:#05060f; color:#e2e8f0; overflow-x:hidden; }
+    /* 星空粒子 canvas */
+    #starfield { position:fixed; inset:0; z-index:0; pointer-events:none; }
+
+    /* 星座卡片发光悬停 */
+    .sign-card {
+      background: linear-gradient(135deg, rgba(124,92,252,.08), rgba(167,139,250,.03));
+      border:1px solid rgba(124,92,252,.15);
+      transition: all .35s cubic-bezier(.4,0,.2,1);
+    }
+    .sign-card:hover {
+      transform: translateY(-6px);
+      border-color: rgba(124,92,252,.45);
+      box-shadow: 0 0 30px rgba(124,92,252,.15), 0 8px 32px rgba(0,0,0,.4);
+    }
+
+    /* 霓虹文字 */
+    .neon-text {
+      background: linear-gradient(90deg,#a78bfa,#7c5cfc,#c084fc);
+      -webkit-background-clip:text;
+      -webkit-text-fill-color:transparent;
+    }
+
+    /* 底部微光 */
+    .bottom-glow::after {
+      content:'';position:absolute;bottom:-40px;left:50%;transform:translateX(-50%);
+      width:60%;height:80px;border-radius:50%;
+      background:radial-gradient(ellipse,rgba(124,92,252,.25),transparent 70%);
+      pointer-events:none;
+    }
+  </style>
+</head>
+
+<body class="font-serif relative">
+
+  <!-- ═══════ 星空粒子层 ═══════ -->
+  <canvas id="starfield"></canvas>
+
+  <!-- ═══════ 导航 ═══════ -->
+  <nav class="relative z-10 flex items-center justify-between px-6 py-5 max-w-7xl mx-auto">
+    <div class="text-xl font-bold tracking-widest neon-text">✦ 星 渊</div>
+    <ul class="hidden md:flex gap-7 text-sm text-gray-400">
+      <li><a href="index.html" class="hover:text-white transition">首页</a></li>
+      <li><a href="daily.html"   class="hover:text-white transition">每日运势</a></li>
+      <li><a href="compatibility.html" class="hover:text-white transition">星座配对</a></li>
+      <li><a href="about.html"   class="hover:text-white transition">关于</a></li>
+    </ul>
+  </nav>
+
+  <!-- ═══════ Hero ═══════ -->
+  <header class="relative z-10 text-center pt-20 pb-10 px-4">
+    <p class="text-purple-300/70 text-sm tracking-[0.3em] uppercase mb-4">— 探索星辰的指引 —</p>
+    <h1 class="text-4xl sm:text-6xl font-bold leading-tight mb-6">
+      浩瀚星辰之下<br>
+      <span class="neon-text">万物皆有迹可循</span>
+    </h1>
+    <p class="max-w-xl mx-auto text-gray-400 text-base sm:text-lg leading-relaxed mb-10">
+      十二星座 × 每日运势 × 星象解读 —— 让群星的低语，成为你前行的路标。
+    </p>
+    <div class="flex flex-wrap justify-center gap-4">
+      <a href="#signs"
+         class="px-8 py-3 rounded-full bg-gradient-to-r from-purple-600 to-indigo-600 
+                text-white font-semibold shadow-lg shadow-purple-900/40 hover:shadow-purple-700/60 transition">
+        <i class="fa-solid fa-star mr-2"></i>选择你的星座
+      </a>
+      <a href="daily.html"
+         class="px-8 py-3 rounded-full border border-purple-400/30 text-purple-200 
+                hover:bg-purple-900/30 transition">
+        查看今日运势总览 →
+      </a>
+    </div>
+  </header>
+
+  <!-- ═══════ 十二星座卡片区 ═══════ -->
+  <section id="signs" class="relative z-10 max-w-7xl mx-auto px-4 pb-24">
+    <h2 class="text-center text-2xl font-bold mb-2" data-aos="fade-up">十二星座</h2>
+    <p class="text-center text-gray-500 text-sm mb-10" data-aos="fade-up">点击进入你的守护星域 ↓</p>
+
+    <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-5">
+
+      <!-- 单张星座卡（重复12次，这里用模板方式生成） -->
+      <script>
+        const SIGNS = [
+          {name:'白羊座', symbol:'♈', date:'3.21–4.19', element:'fire',  color:'from-red-500/20 to-orange-500/10'},
+          {name:'金牛座', symbol:'♉', date:'4.20–5.20', element:'earth', color:'from-emerald-500/20 to-lime-500/10'},
+          {name:'双子座', symbol:'♊', date:'5.21–6.21', element:'air',   color:'from-yellow-400/20 to-amber-500/10'},
+          {name:'巨蟹座', symbol:'♋', date:'6.22–7.22', element:'water', color:'from-cyan-400/20 to-blue-400/10'},
+          {name:'狮子座', symbol:'♌', date:'7.23–8.22', element:'fire',  color:'from-amber-500/20 to-red-500/10'},
+          {name:'处女座', symbol:'♍', date:'8.23–9.22', element:'earth', color:'from-green-500/20 to-teal-500/10'},
+          {name:'天秤座', symbol:'♎', date:'9.23–10.23',element:'air',   color:'from-pink-400/20 to-rose-400/10'},
+          {name:'天蝎座', symbol:'♏', date:'10.24–11.22',element:'water',color:'from-violet-500/20 to-fuchsia-500/10'},
+          {name:'射手座', symbol:'♐', date:'11.23–12.21',element:'fire',  color:'from-orange-400/20 to-yellow-500/10'},
+          {name:'摩羯座', symbol:'♑', date:'12.22–1.19', element:'earth',color:'from-stone-400/20 to-gray-500/10'},
+          {name:'水瓶座', symbol:'♒', date:'1.20–2.18', element:'air',   color:'from-sky-400/20 to-indigo-400/10'},
+          {name:'双鱼座', symbol:'♓', date:'2.19–3.20', element:'water', color:'from-blue-400/20 to-purple-500/10'},
+        ];
+        // 渲染卡片
+        document.currentScript.insertAdjacentHTML('beforebegin',
+          SIGNS.map((s,i)=>`
+            <a href="zodiac.html?sign=${i}" 
+               class="sign-card bottom-glow relative rounded-2xl p-6 flex flex-col items-center text-center cursor-pointer"
+               data-aos="zoom-in" data-aos-delay="${i*60}">
+              <span class="text-5xl mb-3" style="filter:drop-shadow(0 0 12px rgba(167,139,250,.5))">${s.symbol}</span>
+              <h3 class="font-bold text-lg text-white">${s.name}</h3>
+              <span class="text-xs text-gray-500 mt-1">${s.date}</span>
+              <span class="mt-3 text-[11px] px-3 py-0.5 rounded-full 
+                    ${s.element==='fire'?'bg-red-500/10 text-red-300':''}
+                    ${s.element==='earth'?'bg-emerald-500/10 text-emerald-300':''}
+                    ${s.element==='air'?'bg-sky-500/10 text-sky-300':''}
+                    ${s.element==='water'?'bg-blue-500/10 text-blue-300':''}">
+                ${s.element==='fire'?'🔥 火象':s.element==='earth'?'🌍 土象':s.element==='air'?'💨 风象':'💧 水象'}
+              </span>
+            </a>
+          `).join('')
+        );
+      </script>
+
+    </div>
+  </section>
+
+  <!-- ═══════ 今日星语（装饰条） ═══════ -->
+  <section class="relative z-10 border-t border-purple-900/20 bg-gradient-to-b from-cosmic-800/0 to-cosmic-800/60 py-16">
+    <div class="max-w-3xl mx-auto text-center px-4" data-aos="fade-up">
+      <p class="text-purple-300/50 text-xs tracking-[0.25em] uppercase mb-3">✦ 今日星语</p>
+      <blockquote class="text-xl sm:text-2xl italic text-gray-300 leading-relaxed">
+        "月亮正经过你的沟通宫位，<br class="sm:hidden">一句话的力量，远比你想像的更深远。"
+      </blockquote>
+      <p class="mt-4 text-gray-600 text-sm">—— 星渊 · 每日星象简报</p>
+    </div>
+  </section>
+
+  <!-- ═══════ Footer ═══════ -->
+  <footer class="relative z-10 text-center py-8 text-gray-600 text-xs border-t border-purple-900/10">
+    ✦ 星渊 Constellation &nbsp;·&nbsp; 仅供娱乐参考 &nbsp;·&nbsp; 本站点由<a href="https://bjth.netlify.app" target="_blank" class="text-purple-400 hover:text-purple-300">不见桃花不见秋技术网</a>提供技术
+  </footer>
+
+  <!-- ═══════ 星空粒子 JS ═══════ -->
+  <script>
+    /* --- Canvas 星空 --- */
+    const cvs = document.getElementById('starfield');
+    const ctx = cvs.getContext('2d');
+    let stars = [];
+    function resize(){ cvs.width = innerWidth; cvs.height = innerHeight; }
+    resize(); window.addEventListener('resize', resize);
+
+    for(let i=0;i<260;i++){
+      stars.push({
+        x:Math.random()*innerWidth, y:Math.random()*innerHeight,
+        r:Math.random()*1.4+.3,
+        alpha:Math.random(), d:.002+Math.random()*.008,
+        drift: (Math.random()-.5)*.15
+      });
+    }
+    function draw(){
+      ctx.clearRect(0,0,cvs.width,cvs.height);
+      stars.forEach(s=>{
+        s.alpha += s.d; if(s.alpha>1||s.alpha<0) s.d=-s.d;
+        s.x += s.drift;
+        if(s.x<-5)s.x=cvs.width+5; if(s.x>cvs.width+5)s.x=-5;
+        ctx.beginPath();
+        ctx.arc(s.x,s.y,s.r,0,Math.PI*2);
+        ctx.fillStyle=`rgba(200,180,255,${s.alpha.toFixed(2)})`;
+        ctx.fill();
+      });
+      requestAnimationFrame(draw);
+    }
+    draw();
+
+    /* --- AOS init --- */
+    document.addEventListener('DOMContentLoaded', ()=> AOS.init({duration:700, once:true}));
+  </script>
+
+</body>
+</html>

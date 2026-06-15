@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>今日运势总览 - 星渊</title>
+
+  <!-- Tailwind CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            cosmic: { 900:'#05060f', 800:'#0a0e24', 700:'#121a3a', accent:'#7c5cfc', glow:'#a78bfa' },
+          },
+          fontFamily: { serif: ['"Noto Serif SC"', 'serif'] },
+        }
+      }
+    }
+  </script>
+
+  <!-- Google Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"/>
+
+  <!-- AOS 滚动动画 -->
+  <link href="https://cdn.jsdelivr.net/npm/aos@2.3.4/dist/aos.css" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/aos@2.3.4/dist/aos.js"></script>
+
+  <style>
+    body { background:#05060f; color:#e2e8f0; overflow-x:hidden; }
+    #starfield { position:fixed; inset:0; z-index:0; pointer-events:none; }
+
+    .neon-text {
+      background: linear-gradient(90deg,#a78bfa,#7c5cfc,#c084fc);
+      -webkit-background-clip:text;
+      -webkit-text-fill-color:transparent;
+    }
+
+    .glass-card {
+      background: linear-gradient(135deg, rgba(124,92,252,.08), rgba(167,139,250,.03));
+      border:1px solid rgba(124,92,252,.15);
+      backdrop-filter: blur(12px);
+    }
+
+    .horoscope-card {
+      background: linear-gradient(135deg, rgba(124,92,252,.06), rgba(167,139,250,.02));
+      border: 1px solid rgba(124,92,252,.12);
+      border-radius: 16px;
+      padding: 1.5rem;
+      transition: all 0.3s ease;
+    }
+
+    .horoscope-card:hover {
+      border-color: rgba(124,92,252,.35);
+      transform: translateY(-4px);
+      box-shadow: 0 10px 30px rgba(124,92,252,.15);
+    }
+
+    .mini-score-bar {
+      background: rgba(124,92,252,.1);
+      border-radius: 6px;
+      height: 6px;
+      overflow: hidden;
+    }
+
+    .mini-score-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #7c5cfc, #a78bfa);
+      border-radius: 6px;
+    }
+
+    .date-nav-btn {
+      background: rgba(124,92,252,.1);
+      border: 1px solid rgba(124,92,252,.25);
+      padding: 0.6rem 1.2rem;
+      border-radius: 25px;
+      color: #a78bfa;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+
+    .date-nav-btn:hover {
+      background: rgba(124,92,252,.2);
+      border-color: rgba(124,92,252,.4);
+    }
+
+    .date-nav-btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+  </style>
+</head>
+
+<body class="font-serif relative">
+
+  <!-- 星空粒子层 -->
+  <canvas id="starfield"></canvas>
+
+  <!-- 导航 -->
+  <nav class="relative z-10 flex items-center justify-between px-6 py-5 max-w-7xl mx-auto">
+    <a href="index.html" class="text-xl font-bold tracking-widest neon-text hover:opacity-80 transition">✦ 星 渊</a>
+    <ul class="hidden md:flex gap-7 text-sm text-gray-400">
+      <li><a href="index.html" class="hover:text-white transition">首页</a></li>
+      <li><a href="daily.html" class="hover:text-white transition text-purple-300">每日运势</a></li>
+      <li><a href="compatibility.html" class="hover:text-white transition">星座配对</a></li>
+      <li><a href="about.html" class="hover:text-white transition">关于</a></li>
+    </ul>
+  </nav>
+
+  <!-- 主内容区 -->
+  <main class="relative z-10 max-w-6xl mx-auto px-4 pb-20">
+
+    <!-- 页面标题 -->
+    <header class="text-center mb-10" data-aos="fade-up">
+      <h1 class="text-3xl md:text-4xl font-bold neon-text mb-4">今日运势总览</h1>
+      <p class="text-gray-400">一览十二星座的运势走向</p>
+    </header>
+
+    <!-- 日期切换 -->
+    <section class="glass-card rounded-2xl p-6 mb-8 sticky top-4 z-20" data-aos="fade-down">
+      <div class="flex items-center justify-center gap-4">
+        <button id="prevDay" class="date-nav-btn flex items-center gap-2">
+          <i class="fa-solid fa-chevron-left"></i>
+          <span>前一天</span>
+        </button>
+
+        <div class="text-center px-6">
+          <p id="currentDate" class="text-xl font-semibold neon-text"></p>
+          <p id="dateHint" class="text-xs text-gray-400 mt-1"></p>
+        </div>
+
+        <button id="nextDay" class="date-nav-btn flex items-center gap-2">
+          <span>后一天</span>
+          <i class="fa-solid fa-chevron-right"></i>
+        </button>
+      </div>
+    </section>
+
+    <!-- 运势列表 -->
+    <section id="horoscopeList" class="space-y-4">
+      <!-- 运势卡片将通过JS动态生成 -->
+    </section>
+
+    <!-- 底部导航 -->
+    <div class="flex justify-center gap-4 mt-10" data-aos="fade-up">
+      <a href="index.html" class="px-6 py-3 rounded-full border border-purple-400/30 text-purple-200 hover:bg-purple-900/30 transition">
+        <i class="fa-solid fa-home mr-2"></i>返回首页
+      </a>
+    </div>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="relative z-10 text-center py-8 text-gray-600 text-xs border-t border-purple-900/10">
+    ✦ 星渊 Constellation &nbsp;·&nbsp; 仅供娱乐参考 &nbsp;·&nbsp; 本站点由<a href="https://bjth.netlify.app" target="_blank" class="text-purple-400 hover:text-purple-300">不见桃花不见秋技术网</a>提供技术
+  </footer>
+
+  <!-- 星空粒子 JS -->
+  <script>
+    const cvs = document.getElementById('starfield');
+    const ctx = cvs.getContext('2d');
+    let stars = [];
+    function resize(){ cvs.width = innerWidth; cvs.height = innerHeight; }
+    resize(); window.addEventListener('resize', resize);
+
+    for(let i=0;i<200;i++){
+      stars.push({
+        x:Math.random()*innerWidth, y:Math.random()*innerHeight,
+        r:Math.random()*1.4+.3,
+        alpha:Math.random(), d:.002+Math.random()*.008,
+        drift: (Math.random()-.5)*.15
+      });
+    }
+    function draw(){
+      ctx.clearRect(0,0,cvs.width,cvs.height);
+      stars.forEach(s=>{
+        s.alpha += s.d; if(s.alpha>1||s.alpha<0) s.d=-s.d;
+        s.x += s.drift;
+        if(s.x<-5)s.x=cvs.width+5; if(s.x>cvs.width+5)s.x=-5;
+        ctx.beginPath();
+        ctx.arc(s.x,s.y,s.r,0,Math.PI*2);
+        ctx.fillStyle=`rgba(200,180,255,${s.alpha.toFixed(2)})`;
+        ctx.fill();
+      });
+      requestAnimationFrame(draw);
+    }
+    draw();
+
+    document.addEventListener('DOMContentLoaded', ()=> AOS.init({duration:700, once:true}));
+  </script>
+
+  <script src="horoscope-data.js"></script>
+  <script>
+    let currentDate = new Date();
+    const today = new Date();
+
+    // 渲染运势列表
+    function renderHoroscopeList(date) {
+      const list = document.getElementById('horoscopeList');
+      list.innerHTML = '';
+
+      const allHoroscopes = getAllDailyHoroscope(date);
+
+      allHoroscopes.forEach((horoscope, index) => {
+        const zodiac = horoscope.zodiac;
+        const daily = horoscope.daily;
+
+        const card = document.createElement('div');
+        card.className = 'horoscope-card';
+        card.setAttribute('data-aos', 'fade-up');
+        card.setAttribute('data-aos-delay', index * 50);
+
+        card.innerHTML = `
+          <div class="flex flex-col md:flex-row gap-4">
+            <!-- 星座信息 -->
+            <div class="flex items-center gap-4 md:w-1/4">
+              <a href="zodiac.html?sign=${index}" class="text-4xl hover:scale-110 transition" style="filter:drop-shadow(0 0 12px rgba(167,139,250,.5))">${zodiac.symbol}</a>
+              <div>
+                <a href="zodiac.html?sign=${index}" class="font-bold text-lg neon-text hover:opacity-80">${zodiac.name}</a>
+                <p class="text-xs text-gray-400">${zodiac.dateRange}</p>
+              </div>
+            </div>
+
+            <!-- 运势评分 -->
+            <div class="flex-1 grid grid-cols-2 md:grid-cols-4 gap-3">
+              <!-- 爱情 -->
+              <div class="text-center">
+                <div class="flex items-center justify-center gap-1 mb-2">
+                  <i class="fa-solid fa-heart text-pink-400 text-sm"></i>
+                  <span class="text-xs text-gray-400">爱情</span>
+                </div>
+                <div class="mini-score-bar">
+                  <div class="mini-score-fill" style="width: ${daily.love.score * 20}%"></div>
+                </div>
+                <p class="text-xs text-purple-300 mt-1">${daily.love.score}星</p>
+              </div>
+
+              <!-- 事业 -->
+              <div class="text-center">
+                <div class="flex items-center justify-center gap-1 mb-2">
+                  <i class="fa-solid fa-briefcase text-blue-400 text-sm"></i>
+                  <span class="text-xs text-gray-400">事业</span>
+                </div>
+                <div class="mini-score-bar">
+                  <div class="mini-score-fill" style="width: ${daily.career.score * 20}%"></div>
+                </div>
+                <p class="text-xs text-purple-300 mt-1">${daily.career.score}星</p>
+              </div>
+
+              <!-- 财运 -->
+              <div class="text-center">
+                <div class="flex items-center justify-center gap-1 mb-2">
+                  <i class="fa-solid fa-coins text-yellow-400 text-sm"></i>
+                  <span class="text-xs text-gray-400">财运</span>
+                </div>
+                <div class="mini-score-bar">
+                  <div class="mini-score-fill" style="width: ${daily.wealth.score * 20}%"></div>
+                </div>
+                <p class="text-xs text-purple-300 mt-1">${daily.wealth.score}星</p>
+              </div>
+
+              <!-- 健康 -->
+              <div class="text-center">
+                <div class="flex items-center justify-center gap-1 mb-2">
+                  <i class="fa-solid fa-heart-pulse text-green-400 text-sm"></i>
+                  <span class="text-xs text-gray-400">健康</span>
+                </div>
+                <div class="mini-score-bar">
+                  <div class="mini-score-fill" style="width: ${daily.health.score * 20}%"></div>
+                </div>
+                <p class="text-xs text-purple-300 mt-1">${daily.health.score}星</p>
+              </div>
+            </div>
+
+            <!-- 查看详情 -->
+            <div class="md:w-auto flex justify-end items-center">
+              <a href="zodiac.html?sign=${index}" class="text-purple-300 hover:text-purple-200 transition text-sm flex items-center gap-1">
+                <span>详情</span>
+                <i class="fa-solid fa-arrow-right"></i>
+              </a>
+            </div>
+          </div>
+        `;
+
+        list.appendChild(card);
+      });
+
+      // 重新初始化AOS动画
+      AOS.refresh();
+    }
+
+    // 更新日期显示
+    function updateDateDisplay() {
+      document.getElementById('currentDate').textContent = formatDate(currentDate);
+
+      // 判断是否是今天
+      const isToday = currentDate.toDateString() === today.toDateString();
+      document.getElementById('dateHint').textContent = isToday ? '今日运势' : '历史运势';
+
+      // 禁用超过今天的按钮
+      const nextBtn = document.getElementById('nextDay');
+      nextBtn.disabled = currentDate >= today;
+    }
+
+    // 日期切换
+    document.getElementById('prevDay').addEventListener('click', () => {
+      currentDate.setDate(currentDate.getDate() - 1);
+      updateDateDisplay();
+      renderHoroscopeList(currentDate);
+    });
+
+    document.getElementById('nextDay').addEventListener('click', () => {
+      if (currentDate < today) {
+        currentDate.setDate(currentDate.getDate() + 1);
+        updateDateDisplay();
+        renderHoroscopeList(currentDate);
+      }
+    });
+
+    // 初始化
+    updateDateDisplay();
+    renderHoroscopeList(currentDate);
+  </script>
+</body>
+</html>

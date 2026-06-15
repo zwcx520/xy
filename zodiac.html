@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>星座详情 - 星渊</title>
+
+  <!-- Tailwind CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            cosmic: { 900:'#05060f', 800:'#0a0e24', 700:'#121a3a', accent:'#7c5cfc', glow:'#a78bfa' },
+          },
+          fontFamily: { serif: ['"Noto Serif SC"', 'serif'] },
+        }
+      }
+    }
+  </script>
+
+  <!-- Google Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"/>
+
+  <!-- AOS 滚动动画 -->
+  <link href="https://cdn.jsdelivr.net/npm/aos@2.3.4/dist/aos.css" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/aos@2.3.4/dist/aos.js"></script>
+
+  <style>
+    body { background:#05060f; color:#e2e8f0; overflow-x:hidden; }
+    #starfield { position:fixed; inset:0; z-index:0; pointer-events:none; }
+
+    .neon-text {
+      background: linear-gradient(90deg,#a78bfa,#7c5cfc,#c084fc);
+      -webkit-background-clip:text;
+      -webkit-text-fill-color:transparent;
+    }
+
+    .glass-card {
+      background: linear-gradient(135deg, rgba(124,92,252,.08), rgba(167,139,250,.03));
+      border:1px solid rgba(124,92,252,.15);
+      backdrop-filter: blur(12px);
+    }
+
+    .score-bar {
+      background: rgba(124,92,252,.1);
+      border-radius: 10px;
+      overflow: hidden;
+    }
+
+    .score-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #7c5cfc, #a78bfa);
+      border-radius: 10px;
+      transition: width 1s ease-out;
+    }
+
+    .trait-tag {
+      background: rgba(124,92,252,.15);
+      border: 1px solid rgba(124,92,252,.25);
+      padding: 0.4rem 1rem;
+      border-radius: 20px;
+      font-size: 0.85rem;
+    }
+
+    .lucky-item {
+      background: rgba(255,215,0,.08);
+      border: 1px solid rgba(255,215,0,.2);
+      padding: 0.8rem 1.2rem;
+      border-radius: 12px;
+      text-align: center;
+    }
+
+    .horoscope-section {
+      background: linear-gradient(135deg, rgba(124,92,252,.06), rgba(167,139,250,.02));
+      border: 1px solid rgba(124,92,252,.12);
+      border-radius: 16px;
+      padding: 1.5rem;
+    }
+  </style>
+</head>
+
+<body class="font-serif relative">
+
+  <!-- 星空粒子层 -->
+  <canvas id="starfield"></canvas>
+
+  <!-- 导航 -->
+  <nav class="relative z-10 flex items-center justify-between px-6 py-5 max-w-7xl mx-auto">
+    <a href="index.html" class="text-xl font-bold tracking-widest neon-text hover:opacity-80 transition">✦ 星 渊</a>
+    <ul class="hidden md:flex gap-7 text-sm text-gray-400">
+      <li><a href="index.html" class="hover:text-white transition">首页</a></li>
+      <li><a href="daily.html" class="hover:text-white transition">每日运势</a></li>
+      <li><a href="compatibility.html" class="hover:text-white transition">星座配对</a></li>
+      <li><a href="about.html" class="hover:text-white transition">关于</a></li>
+    </ul>
+  </nav>
+
+  <!-- 主内容区 -->
+  <main class="relative z-10 max-w-5xl mx-auto px-4 pb-20">
+
+    <!-- 返回导航 -->
+    <div class="mb-8" data-aos="fade-down">
+      <a href="index.html" class="inline-flex items-center gap-2 text-purple-300/70 hover:text-purple-200 transition">
+        <i class="fa-solid fa-arrow-left"></i>
+        <span>返回星座选择</span>
+      </a>
+    </div>
+
+    <!-- 星座头部信息 -->
+    <section class="glass-card rounded-2xl p-8 mb-8" data-aos="fade-up">
+      <div class="flex flex-col md:flex-row items-center gap-6">
+        <!-- 星座符号 -->
+        <div class="text-center md:text-left">
+          <span id="zodiacSymbol" class="text-7xl block mb-2" style="filter:drop-shadow(0 0 20px rgba(167,139,250,.6))"></span>
+          <h1 id="zodiacName" class="text-3xl md:text-4xl font-bold neon-text"></h1>
+          <p id="zodiacDate" class="text-gray-400 mt-2"></p>
+        </div>
+
+        <!-- 星座属性 -->
+        <div class="flex-1 grid grid-cols-2 md:grid-cols-4 gap-4 text-center">
+          <div class="lucky-item">
+            <i class="fa-solid fa-fire text-orange-400 mb-2"></i>
+            <p class="text-xs text-gray-400">元素</p>
+            <p id="zodiacElement" class="text-sm font-semibold text-white"></p>
+          </div>
+          <div class="lucky-item">
+            <i class="fa-solid fa-heart text-pink-400 mb-2"></i>
+            <p class="text-xs text-gray-400">最佳配对</p>
+            <p id="zodiacCompatibility" class="text-sm font-semibold text-white"></p>
+          </div>
+          <div class="lucky-item">
+            <i class="fa-solid fa-star text-yellow-400 mb-2"></i>
+            <p class="text-xs text-gray-400">幸运数字</p>
+            <p id="zodiacLuckyNumber" class="text-sm font-semibold text-white"></p>
+          </div>
+          <div class="lucky-item">
+            <i class="fa-solid fa-palette text-purple-400 mb-2"></i>
+            <p class="text-xs text-gray-400">幸运颜色</p>
+            <p id="zodiacLuckyColor" class="text-sm font-semibold text-white"></p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 性格档案 -->
+    <section class="glass-card rounded-2xl p-8 mb-8" data-aos="fade-up" data-aos-delay="100">
+      <h2 class="text-xl font-bold mb-4 flex items-center gap-3">
+        <i class="fa-solid fa-user-astronaut text-purple-400"></i>
+        <span class="neon-text">性格档案</span>
+      </h2>
+      <p id="zodiacDescription" class="text-gray-300 leading-relaxed mb-6"></p>
+      <div id="zodiacTraits" class="flex flex-wrap gap-3"></div>
+    </section>
+
+    <!-- 今日运势 -->
+    <section class="mb-8" data-aos="fade-up" data-aos-delay="200">
+      <h2 class="text-xl font-bold mb-6 flex items-center gap-3">
+        <i class="fa-solid fa-sun text-yellow-400"></i>
+        <span class="neon-text">今日运势</span>
+        <span id="todayDate" class="text-sm text-gray-400 ml-2"></span>
+      </h2>
+
+      <div class="grid md:grid-cols-2 gap-4">
+        <!-- 爱情 -->
+        <div class="horoscope-section">
+          <div class="flex items-center justify-between mb-3">
+            <span class="flex items-center gap-2">
+              <i class="fa-solid fa-heart text-pink-400"></i>
+              <span class="font-semibold">爱情运势</span>
+            </span>
+            <span id="loveScore" class="text-sm text-purple-300"></span>
+          </div>
+          <div class="score-bar h-3 mb-3">
+            <div id="loveBar" class="score-fill"></div>
+          </div>
+          <p id="loveText" class="text-gray-300 text-sm leading-relaxed"></p>
+        </div>
+
+        <!-- 事业 -->
+        <div class="horoscope-section">
+          <div class="flex items-center justify-between mb-3">
+            <span class="flex items-center gap-2">
+              <i class="fa-solid fa-briefcase text-blue-400"></i>
+              <span class="font-semibold">事业运势</span>
+            </span>
+            <span id="careerScore" class="text-sm text-purple-300"></span>
+          </div>
+          <div class="score-bar h-3 mb-3">
+            <div id="careerBar" class="score-fill"></div>
+          </div>
+          <p id="careerText" class="text-gray-300 text-sm leading-relaxed"></p>
+        </div>
+
+        <!-- 财运 -->
+        <div class="horoscope-section">
+          <div class="flex items-center justify-between mb-3">
+            <span class="flex items-center gap-2">
+              <i class="fa-solid fa-coins text-yellow-400"></i>
+              <span class="font-semibold">财富运势</span>
+            </span>
+            <span id="wealthScore" class="text-sm text-purple-300"></span>
+          </div>
+          <div class="score-bar h-3 mb-3">
+            <div id="wealthBar" class="score-fill"></div>
+          </div>
+          <p id="wealthText" class="text-gray-300 text-sm leading-relaxed"></p>
+        </div>
+
+        <!-- 健康 -->
+        <div class="horoscope-section">
+          <div class="flex items-center justify-between mb-3">
+            <span class="flex items-center gap-2">
+              <i class="fa-solid fa-heart-pulse text-green-400"></i>
+              <span class="font-semibold">健康运势</span>
+            </span>
+            <span id="healthScore" class="text-sm text-purple-300"></span>
+          </div>
+          <div class="score-bar h-3 mb-3">
+            <div id="healthBar" class="score-fill"></div>
+          </div>
+          <p id="healthText" class="text-gray-300 text-sm leading-relaxed"></p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 本周运势 -->
+    <section class="glass-card rounded-2xl p-8 mb-8" data-aos="fade-up" data-aos-delay="300">
+      <h2 class="text-xl font-bold mb-6 flex items-center gap-3">
+        <i class="fa-solid fa-calendar-week text-purple-400"></i>
+        <span class="neon-text">本周运势</span>
+      </h2>
+
+      <div class="space-y-4">
+        <div class="flex items-start gap-4">
+          <i class="fa-solid fa-heart text-pink-400 mt-1"></i>
+          <p id="weeklyLove" class="text-gray-300 leading-relaxed"></p>
+        </div>
+        <div class="flex items-start gap-4">
+          <i class="fa-solid fa-briefcase text-blue-400 mt-1"></i>
+          <p id="weeklyCareer" class="text-gray-300 leading-relaxed"></p>
+        </div>
+        <div class="flex items-start gap-4">
+          <i class="fa-solid fa-coins text-yellow-400 mt-1"></i>
+          <p id="weeklyWealth" class="text-gray-300 leading-relaxed"></p>
+        </div>
+        <div class="flex items-start gap-4">
+          <i class="fa-solid fa-heart-pulse text-green-400 mt-1"></i>
+          <p id="weeklyHealth" class="text-gray-300 leading-relaxed"></p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 底部导航 -->
+    <div class="flex justify-center gap-4 mt-10" data-aos="fade-up">
+      <a href="index.html" class="px-6 py-3 rounded-full border border-purple-400/30 text-purple-200 hover:bg-purple-900/30 transition">
+        <i class="fa-solid fa-home mr-2"></i>返回首页
+      </a>
+      <a href="daily.html" class="px-6 py-3 rounded-full bg-gradient-to-r from-purple-600 to-indigo-600 text-white font-semibold shadow-lg shadow-purple-900/40 hover:shadow-purple-700/60 transition">
+        <i class="fa-solid fa-list mr-2"></i>查看所有星座运势
+      </a>
+    </div>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="relative z-10 text-center py-8 text-gray-600 text-xs border-t border-purple-900/10">
+    ✦ 星渊 Constellation &nbsp;·&nbsp; 仅供娱乐参考 &nbsp;·&nbsp; 本站点由<a href="https://bjth.netlify.app" target="_blank" class="text-purple-400 hover:text-purple-300">不见桃花不见秋技术网</a>提供技术
+  </footer>
+
+  <!-- 星空粒子 JS -->
+  <script>
+    const cvs = document.getElementById('starfield');
+    const ctx = cvs.getContext('2d');
+    let stars = [];
+    function resize(){ cvs.width = innerWidth; cvs.height = innerHeight; }
+    resize(); window.addEventListener('resize', resize);
+
+    for(let i=0;i<200;i++){
+      stars.push({
+        x:Math.random()*innerWidth, y:Math.random()*innerHeight,
+        r:Math.random()*1.4+.3,
+        alpha:Math.random(), d:.002+Math.random()*.008,
+        drift: (Math.random()-.5)*.15
+      });
+    }
+    function draw(){
+      ctx.clearRect(0,0,cvs.width,cvs.height);
+      stars.forEach(s=>{
+        s.alpha += s.d; if(s.alpha>1||s.alpha<0) s.d=-s.d;
+        s.x += s.drift;
+        if(s.x<-5)s.x=cvs.width+5; if(s.x>cvs.width+5)s.x=-5;
+        ctx.beginPath();
+        ctx.arc(s.x,s.y,s.r,0,Math.PI*2);
+        ctx.fillStyle=`rgba(200,180,255,${s.alpha.toFixed(2)})`;
+        ctx.fill();
+      });
+      requestAnimationFrame(draw);
+    }
+    draw();
+
+    document.addEventListener('DOMContentLoaded', ()=> AOS.init({duration:700, once:true}));
+  </script>
+
+  <script src="horoscope-data.js"></script>
+  <script>
+    // 获取URL参数
+    const urlParams = new URLSearchParams(window.location.search);
+    const signIndex = parseInt(urlParams.get('sign')) || 0;
+
+    // 确保索引在有效范围内
+    if (signIndex < 0 || signIndex > 11) signIndex = 0;
+
+    // 获取运势数据
+    const horoscope = getHoroscope(signIndex);
+    const zodiac = horoscope.zodiac;
+
+    // 填充星座基本信息
+    document.getElementById('zodiacSymbol').textContent = zodiac.symbol;
+    document.getElementById('zodiacName').textContent = zodiac.name;
+    document.getElementById('zodiacDate').textContent = zodiac.dateRange;
+    document.getElementById('zodiacElement').textContent = zodiac.element;
+    document.getElementById('zodiacCompatibility').textContent = zodiac.compatibility;
+    document.getElementById('zodiacLuckyNumber').textContent = zodiac.luckyNumber;
+    document.getElementById('zodiacLuckyColor').textContent = zodiac.luckyColor;
+    document.getElementById('zodiacDescription').textContent = zodiac.description;
+
+    // 性格特质标签
+    const traitsContainer = document.getElementById('zodiacTraits');
+    zodiac.traits.forEach(trait => {
+      const tag = document.createElement('span');
+      tag.className = 'trait-tag';
+      tag.textContent = trait;
+      traitsContainer.appendChild(tag);
+    });
+
+    // 今日日期
+    document.getElementById('todayDate').textContent = formatDate(new Date());
+
+    // 今日运势
+    document.getElementById('loveScore').textContent = `${horoscope.daily.love.score}星`;
+    document.getElementById('loveBar').style.width = `${horoscope.daily.love.score * 20}%`;
+    document.getElementById('loveText').textContent = horoscope.daily.love.text;
+
+    document.getElementById('careerScore').textContent = `${horoscope.daily.career.score}星`;
+    document.getElementById('careerBar').style.width = `${horoscope.daily.career.score * 20}%`;
+    document.getElementById('careerText').textContent = horoscope.daily.career.text;
+
+    document.getElementById('wealthScore').textContent = `${horoscope.daily.wealth.score}星`;
+    document.getElementById('wealthBar').style.width = `${horoscope.daily.wealth.score * 20}%`;
+    document.getElementById('wealthText').textContent = horoscope.daily.wealth.text;
+
+    document.getElementById('healthScore').textContent = `${horoscope.daily.health.score}星`;
+    document.getElementById('healthBar').style.width = `${horoscope.daily.health.score * 20}%`;
+    document.getElementById('healthText').textContent = horoscope.daily.health.text;
+
+    // 本周运势
+    document.getElementById('weeklyLove').textContent = horoscope.weekly.love;
+    document.getElementById('weeklyCareer').textContent = horoscope.weekly.career;
+    document.getElementById('weeklyWealth').textContent = horoscope.weekly.wealth;
+    document.getElementById('weeklyHealth').textContent = horoscope.weekly.health;
+
+    // 更新页面标题
+    document.title = `${zodiac.name}运势 - 星渊`;
+  </script>
+</body>
+</html>

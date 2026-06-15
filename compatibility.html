@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>星座配对 - 星渊</title>
+
+  <!-- Tailwind CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            cosmic: { 900:'#05060f', 800:'#0a0e24', 700:'#121a3a', accent:'#7c5cfc', glow:'#a78bfa' },
+          },
+          fontFamily: { serif: ['"Noto Serif SC"', 'serif'] },
+        }
+      }
+    }
+  </script>
+
+  <!-- Google Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"/>
+
+  <!-- AOS 滚动动画 -->
+  <link href="https://cdn.jsdelivr.net/npm/aos@2.3.4/dist/aos.css" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/aos@2.3.4/dist/aos.js"></script>
+
+  <style>
+    body { background:#05060f; color:#e2e8f0; overflow-x:hidden; }
+    #starfield { position:fixed; inset:0; z-index:0; pointer-events:none; }
+
+    .neon-text {
+      background: linear-gradient(90deg,#a78bfa,#7c5cfc,#c084fc);
+      -webkit-background-clip:text;
+      -webkit-text-fill-color:transparent;
+    }
+
+    .glass-card {
+      background: linear-gradient(135deg, rgba(124,92,252,.08), rgba(167,139,250,.03));
+      border:1px solid rgba(124,92,252,.15);
+      backdrop-filter: blur(12px);
+    }
+
+    .zodiac-select-btn {
+      background: rgba(124,92,252,.08);
+      border: 2px solid rgba(124,92,252,.2);
+      border-radius: 16px;
+      padding: 1rem;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      text-align: center;
+    }
+
+    .zodiac-select-btn:hover {
+      border-color: rgba(124,92,252,.5);
+      background: rgba(124,92,252,.15);
+      transform: translateY(-2px);
+    }
+
+    .zodiac-select-btn.selected {
+      border-color: #a78bfa;
+      background: rgba(124,92,252,.2);
+      box-shadow: 0 0 20px rgba(124,92,252,.3);
+    }
+
+    .match-result {
+      background: linear-gradient(135deg, rgba(124,92,252,.06), rgba(167,139,250,.02));
+      border: 1px solid rgba(124,92,252,.15);
+      border-radius: 20px;
+      padding: 2rem;
+      text-align: center;
+    }
+
+    .match-score {
+      font-size: 4rem;
+      font-weight: 700;
+      font-family: 'Playfair Display', serif;
+      background: linear-gradient(135deg, #ffd700, #ffed4a, #ffa500);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      filter: drop-shadow(0 0 10px rgba(255,215,0,.3));
+    }
+
+    .match-bar {
+      width: 100%;
+      height: 8px;
+      background: rgba(124,92,252,.1);
+      border-radius: 10px;
+      overflow: hidden;
+      margin: 1rem 0;
+    }
+
+    .match-bar-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #7c5cfc, #a78bfa, #ffd700);
+      border-radius: 10px;
+      transition: width 1s ease-out;
+    }
+
+    .trait-card {
+      background: rgba(124,92,252,.06);
+      border: 1px solid rgba(124,92,252,.1);
+      border-radius: 12px;
+      padding: 1rem;
+    }
+
+    .mini-bar { width: 100%; height: 6px; background: rgba(124,92,252,.1); border-radius: 6px; overflow: hidden; }
+    .mini-fill { height: 100%; background: linear-gradient(90deg, #7c5cfc, #a78bfa); border-radius: 6px; transition: width 1s ease-out; }
+  </style>
+</head>
+
+<body class="font-serif relative">
+
+  <!-- 星空粒子层 -->
+  <canvas id="starfield"></canvas>
+
+  <!-- 导航 -->
+  <nav class="relative z-10 flex items-center justify-between px-6 py-5 max-w-7xl mx-auto">
+    <a href="index.html" class="text-xl font-bold tracking-widest neon-text hover:opacity-80 transition">✦ 星 渊</a>
+    <ul class="hidden md:flex gap-7 text-sm text-gray-400">
+      <li><a href="index.html" class="hover:text-white transition">首页</a></li>
+      <li><a href="daily.html" class="hover:text-white transition">每日运势</a></li>
+      <li><a href="compatibility.html" class="hover:text-white transition text-purple-300">星座配对</a></li>
+      <li><a href="about.html" class="hover:text-white transition">关于</a></li>
+    </ul>
+  </nav>
+
+  <!-- 主内容区 -->
+  <main class="relative z-10 max-w-5xl mx-auto px-4 pb-20">
+
+    <!-- 页面标题 -->
+    <header class="text-center mb-10" data-aos="fade-up">
+      <h1 class="text-3xl md:text-4xl font-bold neon-text mb-4">星座配对</h1>
+      <p class="text-gray-400">探索两颗星之间的缘分</p>
+    </header>
+
+    <!-- 选择区 -->
+    <section class="glass-card rounded-2xl p-8 mb-8" data-aos="fade-up">
+      <div class="grid md:grid-cols-2 gap-8">
+        <!-- 左侧星座选择 -->
+        <div>
+          <h3 class="text-lg font-semibold mb-4 text-center">
+            <i class="fa-solid fa-user text-purple-400 mr-2"></i>
+            <span class="neon-text">选择星座 A</span>
+          </h3>
+          <div class="grid grid-cols-3 gap-3" id="selectA"></div>
+        </div>
+
+        <!-- 右侧星座选择 -->
+        <div>
+          <h3 class="text-lg font-semibold mb-4 text-center">
+            <i class="fa-solid fa-heart text-pink-400 mr-2"></i>
+            <span class="neon-text">选择星座 B</span>
+          </h3>
+          <div class="grid grid-cols-3 gap-3" id="selectB"></div>
+        </div>
+      </div>
+
+      <!-- 配对按钮 -->
+      <div class="text-center mt-8">
+        <button id="matchBtn" class="px-10 py-4 rounded-full bg-gradient-to-r from-purple-600 to-pink-600 text-white font-bold text-lg shadow-lg shadow-purple-900/40 hover:shadow-purple-700/60 hover:scale-105 transition">
+          <i class="fa-solid fa-heart mr-2"></i>开始配对
+        </button>
+      </div>
+    </section>
+
+    <!-- 配对结果 -->
+    <section id="matchResult" class="match-result hidden" data-aos="fade-up">
+      <div class="flex items-center justify-center gap-6 mb-6">
+        <div class="text-center">
+          <span id="resultSymbolA" class="text-5xl block mb-2" style="filter:drop-shadow(0 0 12px rgba(167,139,250,.5))"></span>
+          <p id="resultNameA" class="font-semibold text-lg"></p>
+        </div>
+        <i class="fa-solid fa-heart text-pink-400 text-3xl animate-pulse"></i>
+        <div class="text-center">
+          <span id="resultSymbolB" class="text-5xl block mb-2" style="filter:drop-shadow(0 0 12px rgba(167,139,250,.5))"></span>
+          <p id="resultNameB" class="font-semibold text-lg"></p>
+        </div>
+      </div>
+
+      <div class="max-w-md mx-auto">
+        <div class="match-score" id="matchScore">0%</div>
+        <div class="match-bar">
+          <div id="matchBar" class="match-bar-fill" style="width:0%"></div>
+        </div>
+      </div>
+
+      <p id="matchLevel" class="text-xl font-semibold neon-text mb-4"></p>
+      <p id="matchDesc" class="text-gray-300 leading-relaxed max-w-2xl mx-auto mb-6"></p>
+
+      <!-- 配对分析 -->
+      <div class="grid md:grid-cols-3 gap-4 mt-8">
+        <div class="trait-card">
+          <i class="fa-solid fa-comments text-blue-400 mb-2"></i>
+          <h4 class="font-semibold mb-2">沟通指数</h4>
+          <div class="mini-bar">
+            <div id="commBar" class="mini-fill"></div>
+          </div>
+          <p id="commText" class="text-sm text-gray-400 mt-2"></p>
+        </div>
+        <div class="trait-card">
+          <i class="fa-solid fa-handshake text-green-400 mb-2"></i>
+          <h4 class="font-semibold mb-2">默契指数</h4>
+          <div class="mini-bar">
+            <div id="syncBar" class="mini-fill"></div>
+          </div>
+          <p id="syncText" class="text-sm text-gray-400 mt-2"></p>
+        </div>
+        <div class="trait-card">
+          <i class="fa-solid fa-fire text-orange-400 mb-2"></i>
+          <h4 class="font-semibold mb-2">激情指数</h4>
+          <div class="mini-bar">
+            <div id="passionBar" class="mini-fill"></div>
+          </div>
+          <p id="passionText" class="text-sm text-gray-400 mt-2"></p>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="relative z-10 text-center py-8 text-gray-600 text-xs border-t border-purple-900/10">
+    ✦ 星渊 Constellation &nbsp;·&nbsp; 仅供娱乐参考 &nbsp;·&nbsp; 本站点由<a href="https://bjth.netlify.app" target="_blank" class="text-purple-400 hover:text-purple-300">不见桃花不见秋技术网</a>提供技术
+  </footer>
+
+  <!-- 星空粒子 JS -->
+  <script>
+    const cvs = document.getElementById('starfield');
+    const ctx = cvs.getContext('2d');
+    let stars = [];
+    function resize(){ cvs.width = innerWidth; cvs.height = innerHeight; }
+    resize(); window.addEventListener('resize', resize);
+
+    for(let i=0;i<200;i++){
+      stars.push({
+        x:Math.random()*innerWidth, y:Math.random()*innerHeight,
+        r:Math.random()*1.4+.3,
+        alpha:Math.random(), d:.002+Math.random()*.008,
+        drift: (Math.random()-.5)*.15
+      });
+    }
+    function draw(){
+      ctx.clearRect(0,0,cvs.width,cvs.height);
+      stars.forEach(s=>{
+        s.alpha += s.d; if(s.alpha>1||s.alpha<0) s.d=-s.d;
+        s.x += s.drift;
+        if(s.x<-5)s.x=cvs.width+5; if(s.x>cvs.width+5)s.x=-5;
+        ctx.beginPath();
+        ctx.arc(s.x,s.y,s.r,0,Math.PI*2);
+        ctx.fillStyle='rgba(200,180,255,'+s.alpha.toFixed(2)+')';
+        ctx.fill();
+      });
+      requestAnimationFrame(draw);
+    }
+    draw();
+
+    document.addEventListener('DOMContentLoaded', function() { AOS.init({duration:700, once:true}); });
+  </script>
+
+  <script src="horoscope-data.js"></script>
+  <script>
+    let selectedA = -1;
+    let selectedB = -1;
+
+    // 配对评分规则
+    function getCompatibility(signA, signB) {
+      if (signA === signB) {
+        return {
+          score: 85,
+          level: "天作之合",
+          desc: "同属一个星座，你们有着相似的价值观和性格特点。彼此理解深刻，默契度极高。虽然有时会因太过相似而产生竞争，但整体而言是令人羡慕的组合。",
+          comm: 90, sync: 95, passion: 70
+        };
+      }
+
+      // 火象星座配对
+      const fire = [0, 4, 8];
+      // 土象星座配对
+      const earth = [1, 5, 9];
+      // 风象星座配对
+      const air = [2, 6, 10];
+      // 水象星座配对
+      const water = [3, 7, 11];
+
+      const elements = [fire, earth, air, water];
+      let sameGroup = false;
+      for (var i = 0; i < elements.length; i++) {
+        var group = elements[i];
+        if (group.indexOf(signA) !== -1 && group.indexOf(signB) !== -1) {
+          sameGroup = true;
+          break;
+        }
+      }
+
+      if (sameGroup) {
+        return {
+          score: 88,
+          level: "相得益彰",
+          desc: "你们同属一个元素组，有着天然的默契和共鸣。思维方式和处事风格相似，能够很好地理解彼此的需求和感受。",
+          comm: 85, sync: 90, passion: 80
+        };
+      }
+
+      // 互补配对（火+风、水+土）
+      var fireAir = fire.indexOf(signA) !== -1 && air.indexOf(signB) !== -1 || fire.indexOf(signB) !== -1 && air.indexOf(signA) !== -1;
+      var waterEarth = water.indexOf(signA) !== -1 && earth.indexOf(signB) !== -1 || water.indexOf(signB) !== -1 && earth.indexOf(signA) !== -1;
+
+      if (fireAir || waterEarth) {
+        return {
+          score: 78,
+          level: "互补互助",
+          desc: "你们的性格互补，一个热情洋溢一个冷静理智。这种组合能够相互促进，共同成长。需要多沟通来磨合彼此的差异。",
+          comm: 75, sync: 70, passion: 90
+        };
+      }
+
+      // 其他组合
+      var seed = (signA + signB) * 7 + 31;
+      var baseScore = 55 + Math.floor(seededRandom(seed, 0) * 30);
+      return {
+        score: baseScore,
+        level: baseScore >= 70 ? "有发展潜力" : "需要磨合",
+        desc: baseScore >= 70
+          ? "你们虽然性格有差异，但正是这些差异让你们互相吸引。多用心经营这段感情，会有意想不到的收获。"
+          : "你们的性格差异较大，需要付出更多的耐心和理解。但这不代表不可能，真爱可以跨越一切障碍。",
+        comm: Math.floor(seededRandom(seed + 1, 0) * 40) + 50,
+        sync: Math.floor(seededRandom(seed + 2, 0) * 40) + 50,
+        passion: Math.floor(seededRandom(seed + 3, 0) * 40) + 50
+      };
+    }
+
+    // 生成选择按钮
+    function createSelectors() {
+      var containerA = document.getElementById('selectA');
+      var containerB = document.getElementById('selectB');
+
+      zodiacData.forEach(function(z, i) {
+        var btnA = document.createElement('button');
+        btnA.className = 'zodiac-select-btn';
+        btnA.innerHTML = '<span class="text-2xl">' + z.symbol + '</span><p class="text-sm mt-1">' + z.name + '</p>';
+        btnA.onclick = function() { selectZodiac('A', i, btnA); };
+        containerA.appendChild(btnA);
+
+        var btnB = document.createElement('button');
+        btnB.className = 'zodiac-select-btn';
+        btnB.innerHTML = '<span class="text-2xl">' + z.symbol + '</span><p class="text-sm mt-1">' + z.name + '</p>';
+        btnB.onclick = function() { selectZodiac('B', i, btnB); };
+        containerB.appendChild(btnB);
+      });
+    }
+
+    function selectZodiac(side, index, btn) {
+      var container = side === 'A' ? document.getElementById('selectA') : document.getElementById('selectB');
+      var buttons = container.querySelectorAll('.zodiac-select-btn');
+      buttons.forEach(function(b) { b.classList.remove('selected'); });
+      btn.classList.add('selected');
+
+      if (side === 'A') selectedA = index;
+      else selectedB = index;
+    }
+
+    function showMatch() {
+      if (selectedA === -1 || selectedB === -1) {
+        alert('请先选择两个星座');
+        return;
+      }
+
+      var result = getCompatibility(selectedA, selectedB);
+      var zA = zodiacData[selectedA];
+      var zB = zodiacData[selectedB];
+
+      document.getElementById('resultSymbolA').textContent = zA.symbol;
+      document.getElementById('resultNameA').textContent = zA.name;
+      document.getElementById('resultSymbolB').textContent = zB.symbol;
+      document.getElementById('resultNameB').textContent = zB.name;
+
+      document.getElementById('matchScore').textContent = result.score + '%';
+      document.getElementById('matchLevel').textContent = result.level;
+      document.getElementById('matchDesc').textContent = result.desc;
+
+      document.getElementById('commBar').style.width = result.comm + '%';
+      document.getElementById('commText').textContent = result.comm >= 80 ? '沟通顺畅' : result.comm >= 60 ? '需要磨合' : '沟通挑战';
+      document.getElementById('syncBar').style.width = result.sync + '%';
+      document.getElementById('syncText').textContent = result.sync >= 80 ? '心有灵犀' : result.sync >= 60 ? '逐渐默契' : '需要理解';
+      document.getElementById('passionBar').style.width = result.passion + '%';
+      document.getElementById('passionText').textContent = result.passion >= 80 ? '热情如火' : result.passion >= 60 ? '渐入佳境' : '细水长流';
+
+      // 显示结果
+      document.getElementById('matchResult').classList.remove('hidden');
+
+      // 动画效果
+      setTimeout(function() {
+        document.getElementById('matchBar').style.width = result.score + '%';
+      }, 100);
+
+      // 滚动到结果
+      document.getElementById('matchResult').scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+
+    document.getElementById('matchBtn').addEventListener('click', showMatch);
+
+    createSelectors();
+  </script>
+</body>
+</html>
